@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="data:," />
+    <title>Embed test: Highline shed designer on an ordinary page</title>
+    <style>
+      /* Deliberately unfriendly page styles: none of them should change the designer. */
+      body { margin: 0; font-family: Georgia, serif; color: #333; background: #faf7f2; }
+      button { background: hotpink !important; border-radius: 0; font-family: 'Comic Sans MS', cursive; }
+      .btn, .card, .field, .panel, .step, .summary { border: 4px dashed red; }
+      h2 { color: green; font-size: 40px; }
+      header, main, footer { max-width: 1100px; margin: 0 auto; padding: 16px 20px; }
+      header { border-bottom: 1px solid #ddd; }
+      #shed-root { height: 760px; max-height: 92vh; border: 1px solid #ccc; border-radius: 8px; overflow: hidden; }
+      #log { font: 13px/1.5 monospace; background: #fff; border: 1px solid #ddd; padding: 10px; min-height: 60px; white-space: pre-wrap; }
+    </style>
+    <script>
+      // A page data layer, as Google Tag Manager would create. The designer only pushes to it; it loads nothing.
+      window.dataLayer = window.dataLayer || [];
+    </script>
+  </head>
+  <body>
+    <header>
+      <h1>Embed test page</h1>
+      <p>An ordinary page with the shed designer added by one script tag. The page's own styles (pink buttons, red dashed borders) must not reach the designer.</p>
+    </header>
+    <main>
+      <div id="shed-root"></div>
+      <h3>Events and data layer</h3>
+      <div id="log" role="log" aria-live="polite"></div>
+      <p>
+        How to embed: <code>&lt;div id="shed-root" data-lead-endpoint="…" data-usage-endpoint="…"&gt;&lt;/div&gt;</code> then <code>&lt;script type="module" src="embed.js"&gt;&lt;/script&gt;</code>.
+        The designer raises <code>loaded</code>, <code>form:submit</code> and every tracking event (CustomEvent) on <code>#shed-root</code>; they bubble to the document and window.
+        On this page no lead or usage address is given, so a quote request shows the "couldn't send" message and nothing is sent anywhere; on Highline's site MarketMetrica Connect gives both.
+      </p>
+    </main>
+    <footer><p>Footer of the host page.</p></footer>
+    <script>
+      const log = (line) => (document.getElementById('log').textContent += line + '\n');
+      const root = document.getElementById('shed-root');
+      root.addEventListener('loaded', (e) => log('event loaded ' + JSON.stringify(e.detail)));
+      root.addEventListener('form:submit', (e) => log('event form:submit ' + JSON.stringify(e.detail) + ' (a real page could redirect to its thank-you page here)'));
+      // Every tracking event is also raised on the mount element, so a page can listen without a data layer.
+      // (The names below are the defaults from TRACKING in src/config.ts.)
+      for (const name of ['shed_designer_loaded', 'shed_step_opened', 'shed_item_added', 'shed_design_saved', 'shed_design_shared', 'shed_pdf_downloaded', 'shed_image_saved', 'shed_quote_started', 'generate_lead', 'shed_session_summary']) {
+        root.addEventListener(name, (e) => log('CustomEvent ' + name + ' ' + JSON.stringify(e.detail)));
+      }
+      const push = window.dataLayer.push.bind(window.dataLayer);
+      window.dataLayer.push = (entry) => {
+        log('dataLayer ' + JSON.stringify(entry));
+        return push(entry);
+      };
+    </script>
+    <script type="module" src="./embed.js"></script>
+  </body>
+</html>

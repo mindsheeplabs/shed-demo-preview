@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="data:," />
+    <title>Viewer test: read-only 3D shed viewers on an ordinary page</title>
+    <style>
+      /* Deliberately unfriendly page styles: none of them should change the viewers. */
+      body { margin: 0; font-family: Georgia, serif; color: #333; background: #faf7f2; }
+      button { background: hotpink !important; border-radius: 0; font-family: 'Comic Sans MS', cursive; }
+      a { color: green; }
+      h2 { color: green; font-size: 40px; }
+      header, main, footer { max-width: 1100px; margin: 0 auto; padding: 16px 20px; }
+      header { border-bottom: 1px solid #ddd; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+      #log { font: 13px/1.5 monospace; background: #fff; border: 1px solid #ddd; padding: 10px; min-height: 60px; white-space: pre-wrap; }
+    </style>
+    <script>
+      // A page data layer, as Google Tag Manager would create. The viewer only pushes to it; it loads nothing.
+      window.dataLayer = window.dataLayer || [];
+    </script>
+  </head>
+  <body>
+    <header>
+      <h1>Viewer test page</h1>
+      <p>Three sheds on one ordinary page. Each shows a picture and a View in 3D button; the 3D code is downloaded only when a button is first pressed. The page's own styles (pink buttons, green links) must not reach the viewers.</p>
+    </header>
+    <main>
+      <div class="grid">
+        <!-- A picture given by the page author, and "Design your own" switched on for this viewer (RV-5): it opens the designer empty. -->
+        <div class="shed-viewer" data-design="#d=eyJ2IjoxLCJsIjoyMCwidyI6MTAsImgiOjUsInAiOjEyLCJycyI6InRyaW1kZWsiLCJ3cyI6InRyaW1kZWsiLCJyYyI6Im1vbnVtZW50Iiwid2MiOiJzdXJmbWlzdCIsInRjIjoibW9udW1lbnQiLCJpIjpbWzAsMCwzLjcsMi42LDIuNl0sWzEsMSw5LjU5LDAuODIsMi4wNF1dfQ" data-image="viewer-demo.jpg" data-preset="Starter shed 20 x 10" data-designer-url="./"></div>
+        <!-- No picture: a plan drawing of the design is shown. A custom button label. -->
+        <div class="shed-viewer" data-design="#d=eyJ2IjoxLCJsIjoxMiwidyI6OCwiaCI6My42LCJwIjoxNSwicnMiOiJ0cmltZGVrIiwid3MiOiJ0cmltZGVrIiwicmMiOiJ3b29kbGFuZGdyZXkiLCJ3YyI6InBhcGVyYmFyayIsInRjIjoid29vZGxhbmRncmV5IiwiaSI6W1swLDAsMy43LDIuNiwyLjZdLFsxLDEsOS41OSwwLjgyLDIuMDRdXSwiciI6W1swLDIsMF0sWzEsMiwxXV19" data-label="Look inside in 3D" data-preset="Farm shed 12 x 8"></div>
+        <!-- The design given as a bare code. Like the one above, no "Design your own" link (the default). -->
+        <div class="shed-viewer" data-design="eyJ2IjoxLCJsIjozMCwidyI6MTUsImgiOjYsInAiOjEwLCJycyI6ImNvcnJ1Z2F0ZWQiLCJ3cyI6InRyaW1kZWsiLCJyYyI6Im1hbm9ycmVkIiwid2MiOiJzaGFsZWdyZXkiLCJ0YyI6Im1vbnVtZW50IiwiaSI6W1swLDAsMy43LDIuNiwyLjZdLFsxLDEsOS41OSwwLjgyLDIuMDRdXX0" data-preset="Machinery shed 30 x 15"></div>
+      </div>
+      <h3>Data layer and events</h3>
+      <div id="log" role="log" aria-live="polite"></div>
+      <p>
+        How to place a viewer: <code>&lt;div class="shed-viewer" data-design="…design link…" data-image="…" data-label="View in 3D" data-preset="…"&gt;&lt;/div&gt;</code>
+        then <code>&lt;script type="module" src="viewer.js"&gt;&lt;/script&gt;</code> once on the page.
+        Opening a viewer pushes <code>shed_viewer_opened</code> (with <code>preset</code>) to the data layer and raises it on the element.
+      </p>
+    </main>
+    <footer><p>Footer of the host page.</p></footer>
+    <script>
+      const log = (line) => (document.getElementById('log').textContent += line + '\n');
+      document.addEventListener('shed_viewer_opened', (e) => log('event shed_viewer_opened ' + JSON.stringify(e.detail)));
+      const push = window.dataLayer.push.bind(window.dataLayer);
+      window.dataLayer.push = (entry) => {
+        log('dataLayer ' + JSON.stringify(entry));
+        return push(entry);
+      };
+    </script>
+    <script type="module" src="./viewer.js"></script>
+  </body>
+</html>
